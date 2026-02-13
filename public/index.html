@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CareConnect GPS - Autism assistance platform with real-time location tracking">
+    <meta name="theme-color" content="#0A0E27">
+    <title>CareConnect GPS - Autism Assistance Platform</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ============================================================================
+           CSS VARIABLES & RESET
+           ============================================================================ */
+        :root {
+            --primary: #2D5BFF;
+            --secondary: #FF6B6B;
+            --success: #51CF66;
+            --warning: #FFD93D;
+            --background: #0A0E27;
+            --surface: #151932;
+            --surface-hover: #1E2340;
+            --text-primary: #FFFFFF;
+            --text-secondary: #94A3B8;
+            --border: #2A2F4A;
+            --font-display: 'DM Sans', sans-serif;
+            --font-mono: 'Space Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-display);
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ============================================================================
+           ANIMATIONS
+           ============================================================================ */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.3);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ============================================================================
+           LAYOUT
+           ============================================================================ */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ============================================================================
+           ROLE SELECTION SCREEN
+           ============================================================================ */
+        #roleSelection {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), #7B68EE);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+        }
+
+        .role-buttons {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .role-btn {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            padding: 2rem 3rem;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 250px;
+        }
+
+        .role-btn:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(45, 91, 255, 0.3);
+        }
+
+        .role-btn .emoji {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        .role-btn h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .role-btn p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* ============================================================================
+           HEADER
+           ============================================================================ */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-title h2 {
+            font-size: 1.5rem;
+        }
+
+        .gps-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--surface);
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+
+        .gps-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .gps-dot.searching {
+            background: var(--warning);
+        }
+
+        .gps-dot.error {
+            background: var(--secondary);
+            animation: none;
+        }
+
+        .gps-dot.excellent {
+            background: #10b981;
+            /* Green */
+        }
+
+        .gps-dot.good {
+            background: #22c55e;
+            /* Light green */
+        }
+
+        .gps-dot.poor {
+            background: #f59e0b;
+            /* Orange */
+        }
+
+        .gps-dot.very-poor {
+            background: var(--secondary);
+            /* Red */
+        }
+
+        /* ============================================================================
+           PATIENT INTERFACE
+           ============================================================================ */
+        .location-display {
+            background: linear-gradient(135deg, var(--surface), var(--surface-hover));
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .location-display h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .location-info {
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+        }
+
+        .room-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .room-btn {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            padding: 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .room-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .room-btn.active {
+            border-color: var(--success);
+            background: rgba(81, 207, 102, 0.1);
+        }
+
+        .room-btn .emoji {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .need-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .need-btn {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            padding: 16px 12px;
+            min-height: 80px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .need-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(45, 91, 255, 0.4);
+            border-color: var(--primary);
+        }
+
+        .need-btn .emoji {
+            font-size: 2rem;
+        }
+
+        .emergency-btn {
+            background: linear-gradient(135deg, var(--secondary), #FF4757);
+            border-color: var(--secondary);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .emergency-btn:hover {
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.5);
+        }
+
+        .calibrate-btn {
+            background: linear-gradient(135deg, var(--primary), #7B68EE);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 1rem;
+        }
+
+        .calibrate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(45, 91, 255, 0.5);
+        }
+
+        /* ============================================================================
+           CARETAKER DASHBOARD
+           ============================================================================ */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .requests-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .request-card {
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .request-card:hover {
+            border-color: var(--primary);
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+        }
+
+        .request-need {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .request-need .emoji {
+            font-size: 1.5rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.pending {
+            background: rgba(255, 215, 61, 0.2);
+            color: var(--warning);
+        }
+
+        .status-badge.completed {
+            background: rgba(81, 207, 102, 0.2);
+            color: var(--success);
+        }
+
+        .request-details {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .request-location {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .complete-btn {
+            background: var(--success);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .complete-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(81, 207, 102, 0.4);
+        }
+
+        .complete-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .predictions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .prediction-card {
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .prediction-card.imminent {
+            border-color: var(--secondary);
+            background: rgba(255, 107, 107, 0.05);
+        }
+
+        .prediction-card.high {
+            border-color: var(--warning);
+            background: rgba(255, 215, 61, 0.05);
+        }
+
+        .prediction-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .prediction-header .emoji {
+            font-size: 1.3rem;
+        }
+
+        .prediction-details {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .confidence-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transition: width 0.5s ease;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state .emoji {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* ============================================================================
+           CALIBRATION WIZARD
+           ============================================================================ */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transition: width 0.5s ease;
+        }
+
+        .calibration-rooms {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .calibration-room-btn {
+            background: var(--background);
+            border: 2px solid var(--border);
+            padding: 1.5rem 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .calibration-room-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .calibration-room-btn.calibrated {
+            border-color: var(--success);
+            background: rgba(81, 207, 102, 0.1);
+        }
+
+        .calibration-room-btn .emoji {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn.primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .modal-btn.secondary {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        /* ============================================================================
+           TOAST NOTIFICATIONS
+           ============================================================================ */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            min-width: 300px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease-out;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--secondary);
+        }
+
+        .toast.info {
+            border-left: 4px solid var(--primary);
+        }
+
+        .toast .emoji {
+            font-size: 1.5rem;
+        }
+
+        .toast-message {
+            flex: 1;
+        }
+
+        /* ============================================================================
+           RESPONSIVE
+           ============================================================================ */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .role-buttons {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .role-btn {
+                min-width: 100%;
+            }
+
+            .need-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Role Selection Screen -->
+    <div id="roleSelection">
+        <div class="logo">🛰️</div>
+        <h1>CareConnect GPS</h1>
+        <p class="subtitle">Autism assistance platform with real-time location tracking</p>
+
+        <!-- Name Input -->
+        <div style="margin-bottom: 2rem; max-width: 400px; margin-left: auto; margin-right: auto;">
+            <label for="userName" style="display: block; margin-bottom: 0.5rem; color: var(--text-secondary);">Enter
+                your name:</label>
+            <input type="text" id="userName" placeholder="e.g., Abhay"
+                style="width: 100%; padding: 0.75rem; border-radius: 8px; border: 2px solid var(--border); background: var(--surface); color: var(--text-primary); font-size: 1rem; font-family: var(--font-display);" />
+        </div>
+
+        <div class="role-buttons">
+            <div class="role-btn" onclick="selectRole('patient')">
+                <span class="emoji">👤</span>
+                <h2>I Need Assistance</h2>
+                <p>Patient interface with GPS tracking</p>
+            </div>
+
+            <div class="role-btn" onclick="selectRole('caretaker')">
+                <span class="emoji">🤝</span>
+                <h2>I'm a Caretaker</h2>
+                <p>Monitor and respond to requests</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Interface -->
+    <div id="patientInterface" class="container hidden">
+        <div class="header">
+            <div class="header-title">
+                <span>👤</span>
+                <h2 id="patientNameDisplay">Patient</h2>
+            </div>
+            <div class="gps-status">
+                <div class="gps-dot" id="gpsDot"></div>
+                <span id="gpsStatusText">GPS Active</span>
+            </div>
+        </div>
+
+        <div class="location-display">
+            <h3>📍 Current Location</h3>
+            <div class="location-info" id="locationInfo">Detecting location...</div>
+        </div>
+
+        <h3 style="margin-bottom: 1rem;">What do you need?</h3>
+        <div class="need-buttons">
+            <button class="need-btn" onclick="sendRequest('water')">
+                <span class="emoji">💧</span>
+                <span>Water</span>
+            </button>
+            <button class="need-btn" onclick="sendRequest('food')">
+                <span class="emoji">🍽️</span>
+                <span>Food</span>
+            </button>
+            <button class="need-btn" onclick="sendRequest('medicine')">
+                <span class="emoji">💊</span>
+                <span>Medicine</span>
+            </button>
+            <button class="need-btn" onclick="sendRequest('bathroom')">
+                <span class="emoji">🚽</span>
+                <span>Bathroom</span>
+            </button>
+            <button class="need-btn" onclick="sendRequest('help')">
+                <span class="emoji">🤝</span>
+                <span>Help</span>
+            </button>
+            <button class="need-btn" onclick="sendRequest('comfort')">
+                <span class="emoji">🤗</span>
+                <span>Comfort</span>
+            </button>
+        </div>
+
+        <button class="need-btn emergency-btn" onclick="sendRequest('emergency')"
+            style="width: 100%; margin-bottom: 2rem;">
+            <span class="emoji">🆘</span>
+            <span>EMERGENCY</span>
+        </button>
+
+        <button class="calibrate-btn" onclick="openCalibrationWizard()">
+            📍 Calibrate Rooms
+        </button>
+    </div>
+
+    <!-- Caretaker Dashboard -->
+    <div id="caretakerInterface" class="container hidden">
+        <div class="header">
+            <div class="header-title">
+                <span>🤝</span>
+                <h2 id="caretakerNameDisplay">Caretaker Dashboard</h2>
+            </div>
+            <div class="gps-status">
+                <div class="gps-dot"></div>
+                <span>Connected</span>
+            </div>
+        </div>
+
+        <!-- Patient Location Display -->
+        <div class="location-display" style="margin-bottom: 2rem;">
+            <h3>👤 Patient Location</h3>
+            <div class="location-info" id="patientLocationInfo">Waiting for patient data...</div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <h3>📋 Recent Requests</h3>
+                <div class="requests-list" id="requestsList">
+                    <div class="empty-state">
+                        <span class="emoji">📭</span>
+                        <p>No requests yet</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>⚡ AI Predictions</h3>
+                <div class="predictions-list" id="predictionsList">
+                    <div class="empty-state">
+                        <span class="emoji">🧠</span>
+                        <p>Learning patterns...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calibration Wizard Modal -->
+    <div id="calibrationModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📍 Calibrate Rooms</h3>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                    Walk to each room and tap the button to save its GPS location
+                </p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="calibrationProgress" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="calibration-rooms">
+                <div class="calibration-room-btn" onclick="calibrateRoom('living-room')" id="room-living-room">
+                    <span class="emoji">🛋️</span>
+                    <div>Living Room</div>
+                </div>
+                <div class="calibration-room-btn" onclick="calibrateRoom('kitchen')" id="room-kitchen">
+                    <span class="emoji">🍳</span>
+                    <div>Kitchen</div>
+                </div>
+                <div class="calibration-room-btn" onclick="calibrateRoom('bedroom')" id="room-bedroom">
+                    <span class="emoji">🛏️</span>
+                    <div>Bedroom</div>
+                </div>
+                <div class="calibration-room-btn" onclick="calibrateRoom('bathroom')" id="room-bathroom">
+                    <span class="emoji">🚿</span>
+                    <div>Bathroom</div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="modal-btn secondary" onclick="closeCalibrationWizard()">Close</button>
+                <button class="modal-btn" style="background: var(--secondary); color: white;"
+                    onclick="resetCalibrations()">🔄 Reset All</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // STATE MANAGEMENT
+        // ============================================================================
+        const state = {
+            role: null,
+            userId: localStorage.getItem('userId') || `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            userName: localStorage.getItem('userName') || '',
+            currentRoom: null,
+            currentLocation: { latitude: null, longitude: null },
+            gpsWatchId: null,
+            ws: null,
+            calibratedRooms: new Set(),
+            guidanceShown: false
+        };
+
+        // Save userId to localStorage
+        localStorage.setItem('userId', state.userId);
+
+        // ============================================================================
+        // ROLE SELECTION
+        // ============================================================================
+        function selectRole(role) {
+            const nameInput = document.getElementById('userName');
+            const userName = nameInput.value.trim();
+
+            if (!userName) {
+                showToast('error', '❌ Please enter your name');
+                nameInput.focus();
+                return;
+            }
+
+            state.role = role;
+            state.userName = userName;
+            localStorage.setItem('userName', userName);
+
+            document.getElementById('roleSelection').classList.add('hidden');
+
+            if (role === 'patient') {
+                document.getElementById('patientNameDisplay').textContent = userName;
+                document.getElementById('patientInterface').classList.remove('hidden');
+                initializePatient();
+            } else {
+                document.getElementById('caretakerNameDisplay').textContent = userName;
+                document.getElementById('caretakerInterface').classList.remove('hidden');
+                initializeCaretaker();
+            }
+
+            connectWebSocket();
+        }
+
+        // ============================================================================
+        // GPS SERVICE
+        // ============================================================================
+        function initializePatient() {
+            updateGPSStatus('searching', 'Searching for GPS...');
+
+            if (!navigator.geolocation) {
+                updateGPSStatus('error', 'GPS not supported');
+                showToast('error', '❌ GPS not supported on this device');
+                return;
+            }
+
+            // Start continuous GPS tracking with MAXIMUM speed settings
+            state.gpsWatchId = navigator.geolocation.watchPosition(
+                handlePositionUpdate,
+                handlePositionError,
+                {
+                    enableHighAccuracy: true,
+                    timeout: 1000, // 1 second timeout for fastest possible updates
+                    maximumAge: 0 // Always get fresh position
+                }
+            );
+
+            // Load calibration status
+            loadCalibrationStatus();
+        }
+
+        function handlePositionUpdate(position) {
+            const { latitude, longitude, accuracy } = position.coords;
+
+            // Store accuracy for calibration quality feedback
+            state.currentLocation = { latitude, longitude, accuracy };
+
+            // Determine accuracy quality and color
+            let accuracyClass = 'excellent';
+            let accuracyLabel = 'Excellent';
+            let guidanceMessage = null;
+
+            if (accuracy <= 10) {
+                accuracyClass = 'excellent';
+                accuracyLabel = 'Excellent';
+            } else if (accuracy <= 20) {
+                accuracyClass = 'good';
+                accuracyLabel = 'Good';
+            } else if (accuracy <= 50) {
+                accuracyClass = 'poor';
+                accuracyLabel = 'Poor';
+                guidanceMessage = 'For better accuracy, try moving closer to a window.';
+            } else {
+                accuracyClass = 'very-poor';
+                accuracyLabel = 'Very Poor';
+                guidanceMessage = 'GPS accuracy is very low. For best results, use this app outdoors or on a smartphone with GPS.';
+            }
+
+            updateGPSStatus(accuracyClass, `GPS ±${Math.round(accuracy)}m (${accuracyLabel})`);
+
+            // Show guidance message once per session if accuracy is poor
+            if (guidanceMessage && !state.guidanceShown) {
+                state.guidanceShown = true;
+                setTimeout(() => {
+                    showToast('info', guidanceMessage);
+                }, 1000);
+            }
+
+            // Detect current room with debouncing for smoother updates
+            clearTimeout(state.detectRoomTimeout);
+            state.detectRoomTimeout = setTimeout(() => {
+                detectRoom(latitude, longitude, accuracy);
+            }, 300); // 300ms debounce
+        }
+
+        function handlePositionError(error) {
+            console.error('GPS error:', error);
+            updateGPSStatus('error', 'GPS Error');
+
+            const messages = {
+                1: 'GPS permission denied',
+                2: 'GPS position unavailable',
+                3: 'GPS timeout'
+            };
+
+            showToast('error', `❌ ${messages[error.code] || 'GPS error'}`);
+        }
+
+        function updateGPSStatus(status, text) {
+            const dot = document.getElementById('gpsDot');
+            const statusText = document.getElementById('gpsStatusText');
+
+            dot.className = 'gps-dot';
+            if (status === 'searching') dot.classList.add('searching');
+            if (status === 'error') dot.classList.add('error');
+            if (status === 'excellent') dot.classList.add('excellent');
+            if (status === 'good') dot.classList.add('good');
+            if (status === 'poor') dot.classList.add('poor');
+            if (status === 'very-poor') dot.classList.add('very-poor');
+
+            if (statusText) statusText.textContent = text;
+        }
+
+        async function detectRoom(latitude, longitude, accuracy) {
+            try {
+                const response = await fetch('/api/location/detect', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ latitude, longitude, accuracy })
+                });
+
+                const data = await response.json();
+
+                if (data.room) {
+                    // Check if room changed
+                    const previousRoom = state.currentRoom;
+                    state.currentRoom = data.room;
+
+                    const roomNames = {
+                        'living-room': 'Living Room',
+                        'kitchen': 'Kitchen',
+                        'bedroom': 'Bedroom',
+                        'bathroom': 'Bathroom'
+                    };
+
+                    document.getElementById('locationInfo').innerHTML = `
+                        <strong>${roomNames[data.room]}</strong><br>
+                        <small>${latitude.toFixed(6)}, ${longitude.toFixed(6)}</small>
+                    `;
+
+                    // Notify if room changed
+                    if (previousRoom && previousRoom !== data.room) {
+                        showToast('info', `📍 Moved to ${roomNames[data.room]}`);
+                    }
+
+                    // Update location on server
+                    await fetch('/api/location/update', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            userId: state.userId,
+                            latitude,
+                            longitude,
+                            room: data.room
+                        })
+                    });
+                } else {
+                    const roomNames = {
+                        'living-room': 'Living Room',
+                        'kitchen': 'Kitchen',
+                        'bedroom': 'Bedroom',
+                        'bathroom': 'Bathroom'
+                    };
+
+                    document.getElementById('locationInfo').innerHTML = `
+                        <strong style="color: var(--text-secondary);">Not in calibrated room</strong><br>
+                        ${data.closest ? `Closest: ${roomNames[data.closest] || data.closest}` : ''}<br>
+                        <small>${latitude.toFixed(6)}, ${longitude.toFixed(6)}</small>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error detecting room:', error);
+            }
+        }
+
+        // ============================================================================
+        // CALIBRATION
+        // ============================================================================
+        function openCalibrationWizard() {
+            document.getElementById('calibrationModal').classList.remove('hidden');
+            loadCalibrationStatus();
+        }
+
+        function closeCalibrationWizard() {
+            document.getElementById('calibrationModal').classList.add('hidden');
+        }
+
+        async function loadCalibrationStatus() {
+            try {
+                const response = await fetch('/api/location/status');
+                const data = await response.json();
+
+                state.calibratedRooms.clear();
+                data.rooms.forEach(room => {
+                    if (room.calibrated) {
+                        state.calibratedRooms.add(room.room_id);
+                        const btn = document.getElementById(`room-${room.room_id}`);
+                        if (btn) btn.classList.add('calibrated');
+                    }
+                });
+
+                const progress = document.getElementById('calibrationProgress');
+                if (progress) progress.style.width = `${data.progress}%`;
+            } catch (error) {
+                console.error('Error loading calibration status:', error);
+            }
+        }
+
+        async function calibrateRoom(roomId) {
+            // Check if GPS position is available
+            if (!state.currentLocation || !state.currentLocation.latitude || !state.currentLocation.longitude) {
+                showToast('error', '❌ Waiting for GPS signal... Please wait a few seconds and try again');
+                console.log('GPS not ready. Current location:', state.currentLocation);
+                return;
+            }
+
+            try {
+                const accuracy = state.currentLocation.accuracy || 0;
+
+                // Warn if GPS accuracy is poor
+                if (accuracy > 50) {
+                    showToast('warning', `GPS accuracy is low (±${Math.round(accuracy)}m). Try moving closer to a window.`);
+                }
+
+                const response = await fetch('/api/location/calibrate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        room: roomId,
+                        latitude: state.currentLocation.latitude,
+                        longitude: state.currentLocation.longitude,
+                        radius: 50000 // 50km radius to handle IP-based geolocation
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    state.calibratedRooms.add(roomId);
+                    document.getElementById(`room-${roomId}`).classList.add('calibrated');
+
+                    const progress = (state.calibratedRooms.size / 4) * 100;
+                    document.getElementById('calibrationProgress').style.width = `${progress}%`;
+
+                    showToast('success', `✅ ${roomId.replace('-', ' ')} calibrated!`);
+
+                    if (state.calibratedRooms.size === 4) {
+                        setTimeout(() => {
+                            showToast('success', '🎉 All rooms calibrated!');
+                            closeCalibrationWizard();
+                        }, 500);
+                    }
+                } else {
+                    showToast('error', `❌ ${data.error || 'Calibration failed'}`);
+                }
+            } catch (error) {
+                console.error('Error calibrating room:', error);
+                showToast('error', `❌ Error: ${error.message || 'Network issue'}`);
+            }
+        }
+
+        async function resetCalibrations() {
+            if (!confirm('Are you sure you want to reset all room calibrations? This cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/location/calibrate', {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    state.calibratedRooms.clear();
+
+                    // Remove calibrated class from all room buttons
+                    ['living-room', 'kitchen', 'bedroom', 'bathroom'].forEach(roomId => {
+                        const btn = document.getElementById(`room-${roomId}`);
+                        if (btn) btn.classList.remove('calibrated');
+                    });
+
+                    // Reset progress bar
+                    document.getElementById('calibrationProgress').style.width = '0%';
+
+                    showToast('success', '✅ All calibrations reset!');
+                } else {
+                    showToast('error', '❌ Failed to reset calibrations');
+                }
+            } catch (error) {
+                console.error('Error resetting calibrations:', error);
+                showToast('error', '❌ Reset error');
+            }
+        }
+
+        // ============================================================================
+        // REQUEST MANAGEMENT
+        // ============================================================================
+        async function sendRequest(needId) {
+            if (!state.currentLocation.latitude) {
+                showToast('error', '❌ Waiting for GPS signal...');
+                return;
+            }
+
+            const room = state.currentRoom || 'unknown';
+
+            try {
+                const response = await fetch('/api/requests', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: state.userId,
+                        userName: state.userName,
+                        needId,
+                        room,
+                        latitude: state.currentLocation.latitude,
+                        longitude: state.currentLocation.longitude
+                    })
+                });
+
+                const data = await response.json();
+
+                const needEmojis = {
+                    water: '💧',
+                    food: '🍽️',
+                    medicine: '💊',
+                    bathroom: '🚽',
+                    help: '🤝',
+                    comfort: '🤗',
+                    emergency: '🆘'
+                };
+
+                showToast('success', `${needEmojis[needId]} Request sent!`);
+            } catch (error) {
+                console.error('Error sending request:', error);
+                showToast('error', '❌ Failed to send request');
+            }
+        }
+
+        // ============================================================================
+        // CARETAKER DASHBOARD
+        // ============================================================================
+        function initializeCaretaker() {
+            loadRequests();
+            loadPredictions();
+
+            // Auto-refresh every 10 seconds
+            setInterval(() => {
+                loadRequests();
+                loadPredictions();
+            }, 10000);
+        }
+
+        async function loadRequests() {
+            try {
+                const response = await fetch('/api/requests?limit=20');
+                const requests = await response.json();
+
+                const container = document.getElementById('requestsList');
+
+                if (requests.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <span class="emoji">📭</span>
+                            <p>No requests yet</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const needEmojis = {
+                    water: '💧',
+                    food: '🍽️',
+                    medicine: '💊',
+                    bathroom: '🚽',
+                    help: '🤝',
+                    comfort: '🤗',
+                    emergency: '🆘'
+                };
+
+                const roomNames = {
+                    'living-room': 'Living Room',
+                    'kitchen': 'Kitchen',
+                    'bedroom': 'Bedroom',
+                    'bathroom': 'Bathroom',
+                    'unknown': 'Unknown'
+                };
+
+                container.innerHTML = requests.map(req => `
+                    <div class="request-card">
+                        <div class="request-header">
+                            <div class="request-need">
+                                <span class="emoji">${needEmojis[req.need_id]}</span>
+                                <span>${req.need_id.charAt(0).toUpperCase() + req.need_id.slice(1)}</span>
+                            </div>
+                            <span class="status-badge ${req.status}">${req.status}</span>
+                        </div>
+                        <div style="font-size: 1.1rem; font-weight: 600; color: var(--text-primary); margin: 0.5rem 0;">
+                            👤 ${req.user_name || 'Patient'}
+                        </div>
+                        <div class="request-details">
+                            📍 ${roomNames[req.room]} • ⏰ ${formatTime(req.timestamp)}
+                        </div>
+                        <div class="request-location">
+                            ${req.latitude.toFixed(6)}, ${req.longitude.toFixed(6)}
+                        </div>
+                        ${req.status === 'pending' ? `
+                            <div class="request-actions">
+                                <button class="complete-btn" onclick="completeRequest(${req.id})">
+                                    ✓ Complete
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading requests:', error);
+            }
+        }
+
+        async function completeRequest(requestId) {
+            try {
+                const response = await fetch(`/api/requests/${requestId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'completed' })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('success', '✅ Request completed');
+                    loadRequests();
+                }
+            } catch (error) {
+                console.error('Error completing request:', error);
+                showToast('error', '❌ Failed to complete request');
+            }
+        }
+
+        async function loadPredictions() {
+            try {
+                const response = await fetch('/api/patterns/predictions');
+                const data = await response.json();
+
+                const container = document.getElementById('predictionsList');
+
+                if (!data.predictions || data.predictions.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <span class="emoji">🧠</span>
+                            <p>Learning patterns...</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const needEmojis = {
+                    water: '💧',
+                    food: '🍽️',
+                    medicine: '💊',
+                    bathroom: '🚽',
+                    help: '🤝',
+                    comfort: '🤗',
+                    emergency: '🆘'
+                };
+
+                const roomNames = {
+                    'living-room': 'Living Room',
+                    'kitchen': 'Kitchen',
+                    'bedroom': 'Bedroom',
+                    'bathroom': 'Bathroom'
+                };
+
+                container.innerHTML = data.predictions.map(pred => `
+                    <div class="prediction-card ${pred.urgency}">
+                        <div class="prediction-header">
+                            <span class="emoji">${needEmojis[pred.need_id]}</span>
+                            <span>${pred.need_id.charAt(0).toUpperCase() + pred.need_id.slice(1)}</span>
+                        </div>
+                        <div class="prediction-details">
+                            📍 ${roomNames[pred.room]} • Usually at ${formatHour(pred.hour)}<br>
+                            ${Math.round(pred.confidence)}% confidence • ${pred.urgency} urgency
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: ${pred.confidence}%"></div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading predictions:', error);
+            }
+        }
+
+        // ============================================================================
+        // WEBSOCKET
+        // ============================================================================
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}`;
+
+            state.ws = new WebSocket(wsUrl);
+
+            state.ws.onopen = () => {
+                console.log('✓ WebSocket connected');
+                state.ws.send(JSON.stringify({
+                    type: 'register',
+                    role: state.role,
+                    userId: state.userId
+                }));
+            };
+
+            state.ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+
+                if (data.type === 'new_request' && state.role === 'caretaker') {
+                    loadRequests();
+                    showToast('info', '📬 New request received');
+                }
+
+                if (data.type === 'request_updated' && state.role === 'caretaker') {
+                    loadRequests();
+                }
+
+                if (data.type === 'location_update' && state.role === 'caretaker') {
+                    console.log('Location update:', data);
+
+                    // Update patient location display
+                    const patientLocationInfo = document.getElementById('patientLocationInfo');
+                    if (patientLocationInfo && data.room) {
+                        const roomNames = {
+                            'living-room': 'Living Room',
+                            'kitchen': 'Kitchen',
+                            'bedroom': 'Bedroom',
+                            'bathroom': 'Bathroom'
+                        };
+
+                        patientLocationInfo.innerHTML = `
+                            <strong>${roomNames[data.room] || data.room}</strong><br>
+                            <small>${data.latitude.toFixed(6)}, ${data.longitude.toFixed(6)}</small><br>
+                            <small style="color: var(--text-secondary);">Updated: ${new Date(data.timestamp).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}</small>
+                        `;
+                    }
+                }
+
+                if (data.type === 'predictions_updated' && state.role === 'caretaker') {
+                    loadPredictions();
+                    showToast('info', `🧠 AI updated: ${data.count} patterns detected`);
+                }
+            };
+
+            state.ws.onclose = () => {
+                console.log('✗ WebSocket disconnected');
+                setTimeout(connectWebSocket, 3000);
+            };
+
+            state.ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+            };
+        }
+
+        // ============================================================================
+        // UTILITIES
+        // ============================================================================
+        function showToast(type, message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            const emojis = {
+                success: '✅',
+                error: '❌',
+                info: 'ℹ️',
+                warning: '⚠️'
+            };
+
+            toast.innerHTML = `
+                <span class="emoji">${emojis[type]}</span>
+                <div class="toast-message">${message}</div>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function formatTime(timestamp) {
+            const time = new Date(timestamp);
+
+            // Check if date is valid
+            if (isNaN(time.getTime())) {
+                return 'Just now';
+            }
+
+            // Always return actual time in 12-hour format
+            return time.toLocaleString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true
+            });
+        }
+
+        function formatHour(hour) {
+            const period = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour % 12 || 12;
+            return `${displayHour}:00 ${period}`;
+        }
+    </script>
+</body>
+
+</html>
