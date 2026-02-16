@@ -306,9 +306,24 @@
 
         .need-buttons {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .need-section-label {
+            grid-column: 1 / -1;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-secondary);
+            padding: 0.25rem 0;
+            border-bottom: 1px solid var(--border);
+            margin-top: 0.5rem;
+        }
+
+        .need-section-label:first-child {
+            margin-top: 0;
         }
 
         .need-btn {
@@ -796,6 +811,8 @@
 
         <h3 style="margin-bottom: 1rem;">What do you need?</h3>
         <div class="need-buttons">
+            <!-- Essentials -->
+            <div class="need-section-label">Essentials</div>
             <button class="need-btn" onclick="sendRequest('water')">
                 <span class="emoji">💧</span>
                 <span>Water</span>
@@ -819,6 +836,51 @@
             <button class="need-btn" onclick="sendRequest('comfort')">
                 <span class="emoji">🤗</span>
                 <span>Comfort</span>
+            </button>
+
+            <!-- Snacks -->
+            <div class="need-section-label">Snacks</div>
+            <button class="need-btn" onclick="sendRequest('chocolate')">
+                <span class="emoji">🍫</span>
+                <span>Chocolate</span>
+            </button>
+            <button class="need-btn" onclick="sendRequest('biscuits')">
+                <span class="emoji">🍪</span>
+                <span>Biscuits</span>
+            </button>
+            <button class="need-btn" onclick="sendRequest('snacks')">
+                <span class="emoji">🍿</span>
+                <span>Snacks</span>
+            </button>
+
+            <!-- Comfort & Sensory -->
+            <div class="need-section-label">Comfort & Sensory</div>
+            <button class="need-btn" onclick="sendRequest('toys')">
+                <span class="emoji">🧸</span>
+                <span>Toys</span>
+            </button>
+            <button class="need-btn" onclick="sendRequest('clothes')">
+                <span class="emoji">👕</span>
+                <span>Clothes</span>
+            </button>
+
+            <!-- Activities -->
+            <div class="need-section-label">Activities</div>
+            <button class="need-btn" onclick="sendRequest('go_out')">
+                <span class="emoji">🚶</span>
+                <span>Let's Go Out</span>
+            </button>
+            <button class="need-btn" onclick="sendRequest('play')">
+                <span class="emoji">🎮</span>
+                <span>Play</span>
+            </button>
+            <button class="need-btn" onclick="sendRequest('music')">
+                <span class="emoji">🎵</span>
+                <span>Music</span>
+            </button>
+            <button class="need-btn" onclick="sendRequest('tv')">
+                <span class="emoji">📺</span>
+                <span>TV</span>
             </button>
         </div>
 
@@ -1281,7 +1343,16 @@
                     bathroom: '🚽',
                     help: '🤝',
                     comfort: '🤗',
-                    emergency: '🆘'
+                    emergency: '🆘',
+                    chocolate: '🍫',
+                    biscuits: '🍪',
+                    snacks: '🍿',
+                    toys: '🧸',
+                    clothes: '👕',
+                    go_out: '🚶',
+                    play: '🎮',
+                    music: '🎵',
+                    tv: '📺'
                 };
 
                 showToast('success', `${needEmojis[needId]} Request sent!`);
@@ -1329,7 +1400,16 @@
                     bathroom: '🚽',
                     help: '🤝',
                     comfort: '🤗',
-                    emergency: '🆘'
+                    emergency: '🆘',
+                    chocolate: '🍫',
+                    biscuits: '🍪',
+                    snacks: '🍿',
+                    toys: '🧸',
+                    clothes: '👕',
+                    go_out: '🚶',
+                    play: '🎮',
+                    music: '🎵',
+                    tv: '📺'
                 };
 
                 const roomNames = {
@@ -1416,7 +1496,16 @@
                     bathroom: '🚽',
                     help: '🤝',
                     comfort: '🤗',
-                    emergency: '🆘'
+                    emergency: '🆘',
+                    chocolate: '🍫',
+                    biscuits: '🍪',
+                    snacks: '🍿',
+                    toys: '🧸',
+                    clothes: '👕',
+                    go_out: '🚶',
+                    play: '🎮',
+                    music: '🎵',
+                    tv: '📺'
                 };
 
                 const roomNames = {

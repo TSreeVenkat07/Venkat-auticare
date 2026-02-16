@@ -31,7 +31,7 @@ app.use(cors({
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // Limit each IP to 100 requests per windowMs
+  max: 5000, // Increase limit to 5000 requests per windowMs for GPS tracking
   message: 'Too many requests from this IP, please try again later.'
 });
 app.use('/api/', limiter);
@@ -91,13 +91,13 @@ db.serialize(() => {
     else console.log('✓ Table users ready');
   });
 
-  // Requests table
-  db.run(`
+  // Requests table (with new need types)
+  const createRequestsTable = `
     CREATE TABLE IF NOT EXISTS requests (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       user_id TEXT NOT NULL,
       user_name TEXT,
-      need_id TEXT NOT NULL CHECK(need_id IN ('water', 'food', 'medicine', 'bathroom', 'help', 'comfort', 'emergency')),
+      need_id TEXT NOT NULL CHECK(need_id IN ('water', 'food', 'medicine', 'bathroom', 'help', 'comfort', 'emergency', 'chocolate', 'biscuits', 'snacks', 'toys', 'clothes', 'go_out', 'play', 'music', 'tv')),
       room TEXT NOT NULL,
       latitude REAL NOT NULL,
       longitude REAL NOT NULL,
@@ -105,9 +105,14 @@ db.serialize(() => {
       timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (user_id) REFERENCES users(id)
     )
-  `, (err) => {
+  `;
+
+  db.run(createRequestsTable, (err) => {
     if (err) console.error('Error creating requests table:', err);
-    else console.log('✓ Table requests ready');
+    else {
+      console.log('✓ Table requests ready');
+      checkAndMigrateRequestsTable();
+    }
   });
 
   // Interactions table (for AI learning)
@@ -141,6 +146,58 @@ db.serialize(() => {
     else console.log('✓ Table pattern_predictions ready');
   });
 });
+
+/**
+ * Check if requests table needs migration (to support new need types)
+ */
+function checkAndMigrateRequestsTable() {
+  db.get("SELECT sql FROM sqlite_master WHERE type='table' AND name='requests'", (err, row) => {
+    if (err || !row) return;
+
+    // Check if new need types are in the schema
+    if (!row.sql.includes('chocolate')) {
+      console.log('⚠️ Detect old schema in requests table. Starting migration...');
+
+      db.serialize(() => {
+        // 1. Rename existing table
+        db.run("ALTER TABLE requests RENAME TO requests_old");
+
+        // 2. Create new table with updated schema
+        db.run(`
+          CREATE TABLE IF NOT EXISTS requests (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
+            user_name TEXT,
+            need_id TEXT NOT NULL CHECK(need_id IN ('water', 'food', 'medicine', 'bathroom', 'help', 'comfort', 'emergency', 'chocolate', 'biscuits', 'snacks', 'toys', 'clothes', 'go_out', 'play', 'music', 'tv')),
+            room TEXT NOT NULL,
+            latitude REAL NOT NULL,
+            longitude REAL NOT NULL,
+            status TEXT DEFAULT 'pending' CHECK(status IN ('pending', 'completed')),
+            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+          )
+        `);
+
+        // 3. Copy data
+        db.run(`
+          INSERT INTO requests (id, user_id, user_name, need_id, room, latitude, longitude, status, timestamp)
+          SELECT id, user_id, user_name, need_id, room, latitude, longitude, status, timestamp FROM requests_old
+        `, (err) => {
+          if (err) {
+            console.error('❌ Migration failed during data copy:', err);
+            // Rollback might be needed here in a real production env, but for now we log error
+          } else {
+            // 4. Drop old table
+            db.run("DROP TABLE requests_old", (err) => {
+              if (err) console.error('Error dropping old table:', err);
+              else console.log('✅ Schema migration successful: Added new need types support');
+            });
+          }
+        });
+      });
+    }
+  });
+}
 
 // ============================================================================
 // HAVERSINE DISTANCE FORMULA
@@ -399,7 +456,7 @@ app.post('/api/requests', (req, res) => {
   const { userId, userName, needId, room, latitude, longitude } = req.body;
 
   // Validation
-  const validNeeds = ['water', 'food', 'medicine', 'bathroom', 'help', 'comfort', 'emergency'];
+  const validNeeds = ['water', 'food', 'medicine', 'bathroom', 'help', 'comfort', 'emergency', 'chocolate', 'biscuits', 'snacks', 'toys', 'clothes', 'go_out', 'play', 'music', 'tv'];
   if (!userId || !needId || !room || typeof latitude !== 'number' || typeof longitude !== 'number') {
     return res.status(400).json({ error: 'Invalid input' });
   }
